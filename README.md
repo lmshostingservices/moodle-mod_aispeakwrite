@@ -1,5 +1,11 @@
 # AI Advent Speaking and Writing (mod_aispeakwrite)
 
+## Summary
+
+A Moodle activity for exam-style writing and speaking practice with instant AI feedback.
+
+## Description
+
 A Moodle activity for exam-style writing and speaking practice with instant AI feedback. Learners write an email,
 translate sentences or hold a spoken conversation with an AI partner, and get feedback on **content**,
 **communication** and **form** within seconds, in the style of their own school.
