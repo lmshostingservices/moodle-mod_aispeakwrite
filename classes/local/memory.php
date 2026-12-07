@@ -117,7 +117,8 @@ final class memory {
      */
     public static function for_user(int $aid, int $userid): array {
         global $DB;
-        $rows = $DB->get_records('aispeakwrite_memory', ['aispeakwriteid' => $aid, 'userid' => $userid]);
+        // Oldest first, so patterns with the same score keep a stable order on every database.
+        $rows = $DB->get_records('aispeakwrite_memory', ['aispeakwriteid' => $aid, 'userid' => $userid], 'id ASC');
         $out = [];
         foreach ($rows as $row) {
             $out[] = [

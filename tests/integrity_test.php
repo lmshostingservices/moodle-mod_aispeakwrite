@@ -24,6 +24,8 @@ use mod_aispeakwrite\local\marker;
 use mod_aispeakwrite\local\remote;
 use mod_aispeakwrite\local\submissions;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\integrity::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\event\answer_submitted::class)]
 /**
  * Tests writing integrity: paste and tab counts, the rewrite check, the teacher panel and the event for plagiarism
  * plugins.
@@ -34,8 +36,6 @@ use mod_aispeakwrite\local\submissions;
  * @covers     \mod_aispeakwrite\local\integrity
  * @covers     \mod_aispeakwrite\event\answer_submitted
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\integrity::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\event\answer_submitted::class)]
 final class integrity_test extends \advanced_testcase {
     /** @var string First draft: 30 words. */
     private const FIRST = "Lieber Tim,\nvielen Dank für den Einladung. Natürlich ich kommen gern zu deiner Party am Samstag. " .

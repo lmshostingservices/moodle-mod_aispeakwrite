@@ -19,6 +19,7 @@ namespace mod_aispeakwrite;
 use mod_aispeakwrite\local\memory;
 use mod_aispeakwrite\local\tips;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\memory::class)]
 /**
  * Tests each learner's record of tips and patterns.
  *
@@ -27,7 +28,6 @@ use mod_aispeakwrite\local\tips;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aispeakwrite\local\memory
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\memory::class)]
 final class memory_test extends \advanced_testcase {
     /**
      * Only the last five results are kept, and repeated misses become history sent with the next marking.

@@ -18,6 +18,7 @@ namespace mod_aispeakwrite;
 
 use mod_aispeakwrite\local\credentials;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\credentials::class)]
 /**
  * Tests the LMS Labs credential lookup.
  *
@@ -26,7 +27,6 @@ use mod_aispeakwrite\local\credentials;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aispeakwrite\local\credentials
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\credentials::class)]
 final class credentials_test extends \advanced_testcase {
     protected function tearDown(): void {
         credentials::$central = null;

@@ -19,6 +19,7 @@ namespace mod_aispeakwrite;
 use mod_aispeakwrite\local\marker;
 use mod_aispeakwrite\local\tips;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
 /**
  * Tests that what LMS Labs returns is checked before it is stored.
  *
@@ -27,7 +28,6 @@ use mod_aispeakwrite\local\tips;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aispeakwrite\local\marker
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
 final class marker_test extends \advanced_testcase {
     /** @var string The answer used in these tests. */
     private const TEXT = "Lieber Tim,\nvielen Dank für den Einladung und natürlich ich kommen gern.";

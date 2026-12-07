@@ -22,6 +22,9 @@ use mod_aispeakwrite\local\credentials;
 use mod_aispeakwrite\local\remote;
 use mod_aispeakwrite\local\submissions;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\external\save_draft::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\external\submit::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\external\base::class)]
 /**
  * Web service tests.
  *
@@ -32,9 +35,6 @@ use mod_aispeakwrite\local\submissions;
  * @covers     \mod_aispeakwrite\external\submit
  * @covers     \mod_aispeakwrite\external\base
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\external\save_draft::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\external\submit::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\external\base::class)]
 final class external_test extends \advanced_testcase {
     protected function tearDown(): void {
         remote::$transport = null;

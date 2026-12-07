@@ -98,6 +98,8 @@ export const init = (cmid, subid, pastemode = 'log') => {
         return;
     }
     const answer = root.querySelector('[data-region="answer"]');
+    // Safari's own word correction would change the learner's answer: switch it off (not a standard HTML attribute).
+    answer.setAttribute('autocorrect', 'off');
     const notes = root.querySelector('[data-region="notes"]');
     const words = root.querySelector('[data-region="words"]');
     const saved = root.querySelector('[data-region="saved"]');
@@ -171,7 +173,6 @@ export const init = (cmid, subid, pastemode = 'log') => {
     }
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
-            // eslint-disable-next-line no-use-before-define
             leave();
             save();
         }

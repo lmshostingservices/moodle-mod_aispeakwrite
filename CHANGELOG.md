@@ -3,6 +3,13 @@
 All notable changes to this plugin are documented here, newest first. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.1 - 2026-12-07
+
+- Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, templates, JavaScript
+  and automated tests). No changes to features or settings.
+- **Fixed:** a learner's focus areas with the same score are now always listed in the order they were first seen. Before
+  this, the order could differ between database types (MySQL/MariaDB and PostgreSQL).
+
 ## 1.1.0 - 2026-11-26
 
 - **Bring your own AI.** With an LMS Labs Bring your own AI licence and Text set to Moodle AI or the site's own key in

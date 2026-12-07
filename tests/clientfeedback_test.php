@@ -21,6 +21,9 @@ use mod_aispeakwrite\local\marker;
 use mod_aispeakwrite\local\remote;
 use mod_aispeakwrite\local\tips;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\manager::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
 /**
  * Tests for 1.0.6: points per criterion, tips per level, longer tips, marking instructions and refusal messages.
  *
@@ -31,9 +34,6 @@ use mod_aispeakwrite\local\tips;
  * @covers     \mod_aispeakwrite\local\marker
  * @covers     \mod_aispeakwrite\local\tips
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\manager::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
 final class clientfeedback_test extends \advanced_testcase {
     /**
      * A result with one criterion on each band.

@@ -16,6 +16,8 @@
 
 namespace mod_aispeakwrite;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\backup_aispeakwrite_activity_structure_step::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\restore_aispeakwrite_activity_structure_step::class)]
 /**
  * Backup and restore (duplicate) tests.
  *
@@ -25,8 +27,6 @@ namespace mod_aispeakwrite;
  * @covers     \backup_aispeakwrite_activity_structure_step
  * @covers     \restore_aispeakwrite_activity_structure_step
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\backup_aispeakwrite_activity_structure_step::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\restore_aispeakwrite_activity_structure_step::class)]
 final class backup_test extends \advanced_testcase {
     /**
      * Duplicating an activity copies its settings and tasks, but not learners' answers.

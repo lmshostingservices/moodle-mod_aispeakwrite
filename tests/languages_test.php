@@ -21,6 +21,9 @@ use mod_aispeakwrite\local\marker;
 use mod_aispeakwrite\local\memory;
 use mod_aispeakwrite\local\tips;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\manager::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
 /**
  * Tests that every language that can be learned is handled in its own terms.
  *
@@ -29,9 +32,6 @@ use mod_aispeakwrite\local\tips;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aispeakwrite\local\manager
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\manager::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
 final class languages_test extends \advanced_testcase {
     /**
      * Each language gets the shared patterns plus its own, and none of another language's.

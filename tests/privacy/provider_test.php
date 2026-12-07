@@ -22,6 +22,7 @@ use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\privacy\provider::class)]
 /**
  * Privacy provider tests.
  *
@@ -30,7 +31,6 @@ use core_privacy\local\request\writer;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aispeakwrite\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\privacy\provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     /**
      * An activity with data for two learners.

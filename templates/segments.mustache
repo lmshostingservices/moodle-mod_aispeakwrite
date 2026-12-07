@@ -19,12 +19,14 @@
 
     One line of the learner's answer: plain text and marks. Kept on one line so no stray spaces appear.
 
+    A mark segment looks like {"mark": true, "id": "m0", "n": 1, "kind": "error", "error": true, "text": "den Einladung",
+    "showcorrection": true, "correction": "die Einladung"}. Its button points to the note "asw-note-m0" that the
+    feedback page shows beside the answer, so the example below (rendered on its own) has plain text only.
+
     Example context (json):
     {
         "segments": [
-            {"plain": true, "text": "vielen Dank für "},
-            {"mark": true, "id": "m0", "n": 1, "kind": "error", "error": true, "text": "den Einladung",
-                "showcorrection": true, "correction": "die Einladung"}
+            {"plain": true, "text": "vielen Dank für die Einladung."}
         ]
     }
 }}

@@ -18,6 +18,7 @@ namespace mod_aispeakwrite;
 
 use mod_aispeakwrite\local\tips;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
 /**
  * Tests for the tips parser.
  *
@@ -26,7 +27,6 @@ use mod_aispeakwrite\local\tips;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aispeakwrite\local\tips
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
 final class tips_test extends \advanced_testcase {
     /**
      * Lines become named tips with stable ids, examples and the level they came from.

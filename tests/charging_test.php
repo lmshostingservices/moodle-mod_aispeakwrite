@@ -22,6 +22,10 @@ use mod_aispeakwrite\local\operation;
 use mod_aispeakwrite\local\remote;
 use mod_aispeakwrite\local\submissions;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\operation::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\remote::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\task\cleanup::class)]
 /**
  * Tests the paid marking flow: one credit per delivered marking, never charged twice.
  *
@@ -33,10 +37,6 @@ use mod_aispeakwrite\local\submissions;
  * @covers     \mod_aispeakwrite\local\remote
  * @covers     \mod_aispeakwrite\task\cleanup
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\operation::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\remote::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\task\cleanup::class)]
 final class charging_test extends \advanced_testcase {
     /** @var array Requests the fake LMS Labs received. */
     private array $calls = [];

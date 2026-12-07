@@ -23,6 +23,9 @@ use mod_aispeakwrite\local\marker;
 use mod_aispeakwrite\local\remote;
 use mod_aispeakwrite\local\submissions;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(remote::class)]
 /**
  * Tests Bring your own AI: markings on the site's own AI, with the service's prompts and checks, at no charge.
  *
@@ -33,9 +36,6 @@ use mod_aispeakwrite\local\submissions;
  * @covers     \mod_aispeakwrite\local\byok\engine
  * @covers     \mod_aispeakwrite\local\remote
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(remote::class)]
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked Anthropic received: [url, body]. */
     private array $requests = [];
