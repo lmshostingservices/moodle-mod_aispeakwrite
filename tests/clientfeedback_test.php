@@ -24,6 +24,8 @@ use mod_aispeakwrite\local\tips;
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\manager::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\marker::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\local\tips::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\output\views::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aispeakwrite\output\teacher::class)]
 /**
  * Tests for 1.0.6: points per criterion, tips per level, longer tips, marking instructions and refusal messages.
  *
@@ -33,6 +35,8 @@ use mod_aispeakwrite\local\tips;
  * @covers     \mod_aispeakwrite\local\manager
  * @covers     \mod_aispeakwrite\local\marker
  * @covers     \mod_aispeakwrite\local\tips
+ * @covers     \mod_aispeakwrite\output\views
+ * @covers     \mod_aispeakwrite\output\teacher
  */
 final class clientfeedback_test extends \advanced_testcase {
     /**
@@ -179,12 +183,17 @@ final class clientfeedback_test extends \advanced_testcase {
         $this->assertSame(['criteria', 'bands', 'examScore'], array_keys($body['scoring']));
         $this->assertSame([0, 3, 9, 15], $body['scoring']['bands']);
         $this->assertSame(2, $body['task']['points'][0]['minCount']);
-        $this->assertCount(2, $body['tips']);
+        $this->assertCount(3, $body['tips']);
         $this->assertSame('marking:1', $body['tips'][0]['id']);
         $this->assertSame('Point 1 needs at least two suggestions.', $body['tips'][0]['tip']);
         $this->assertSame('task', $body['tips'][0]['level']);
         $this->assertSame(['id', 'name', 'tip', 'example', 'level'], array_keys($body['tips'][0]));
-        $this->assertSame('tip:betreff', $body['tips'][1]['id']);
+        // The annotation rules follow the teacher's instructions as the next marking tip.
+        $this->assertSame('marking:2', $body['tips'][1]['id']);
+        $this->assertSame(marker::ANNOTATION_RULES, $body['tips'][1]['tip']);
+        $this->assertSame(['id', 'name', 'tip', 'example', 'level'], array_keys($body['tips'][1]));
+        $this->assertSame('tip:betreff', $body['tips'][2]['id']);
+        $this->assertLessThanOrEqual(marker::TIPCHARS, \core_text::strlen(marker::ANNOTATION_RULES));
 
         // 10,000 characters of instructions: three parts, none over 4,000 characters, nothing lost.
         $lines = [];
@@ -254,15 +263,67 @@ final class clientfeedback_test extends \advanced_testcase {
             'Gestern bin ich mit meinem Freund zur Schule gegangen'
         ));
 
-        // On the page: one note, three underlined pieces, the number on the last piece only.
+        // On the page: one note, three underlined pieces, each carrying the number of its feedback card.
         $marks = [['id' => 'm1', 'n' => 1, 'start' => 0, 'end' => \core_text::strlen($text), 'type' => 'error',
             'severity' => 'major', 'correction' => 'es tut mir leid, dass du Probleme mit deinen Nachbarn hast.']];
         $paras = \mod_aispeakwrite\output\views::paragraphs($text, $marks, true);
         $marked = array_values(array_filter($paras[0]['segments'], fn($s) => !empty($s['mark'])));
         $this->assertSame(['tun', 'haben', 'deine Nachbarn'], array_column($marked, 'text'));
-        $this->assertSame([false, false, true], array_column($marked, 'error'));
+        $this->assertSame([true, true, true], array_column($marked, 'error'));
+        $this->assertSame([1, 1, 1], array_column($marked, 'n'));
         $this->assertSame(['', '', ''], array_column($marked, 'correction'), 'Make me think hides corrections');
         $joined = implode('', array_column($paras[0]['segments'], 'text'));
         $this->assertSame($text, $joined, 'No text is lost or repeated');
+    }
+
+    /**
+     * Mistakes are numbered by type: every mistake of one type shares the number of its card; untyped ones come last.
+     */
+    public function test_mistakes_are_numbered_by_type(): void {
+        $this->resetAfterTest();
+        $mark = fn($rule, $type = 'error') => ['type' => $type, 'ruleid' => $rule, 'severity' => 'major'];
+        $marks = [
+            $mark('grammar:conjugation'),
+            $mark('grammar:agreement'),
+            $mark(''),
+            $mark('grammar:agreement'),
+            $mark('tip:satzanfang', 'good'),
+            $mark('grammar:conjugation'),
+            $mark('grammar:preposition'),
+        ];
+        $n = \mod_aispeakwrite\output\views::category_numbers($marks, [], false);
+        $this->assertSame(
+            ['grammar:conjugation' => 1, 'grammar:agreement' => 2, 'grammar:preposition' => 3, '_other' => 4],
+            $n
+        );
+        // A school tip that is no longer in the activity has no name, so it goes with the other mistakes.
+        $n = \mod_aispeakwrite\output\views::category_numbers([$mark('tip:gone'), $mark('grammar:spelling')], [], false);
+        $this->assertSame(['grammar:spelling' => 1, '_other' => 2], $n);
+    }
+
+    /**
+     * Learners × school tips: colours follow the share of right results, and "no data" has its own style.
+     */
+    public function test_tip_grid_colours(): void {
+        $state = fn($ok, $total) => \mod_aispeakwrite\output\teacher::cell_state($ok, $total);
+        $this->assertSame('none', $state(0, 0));
+        $this->assertSame('mid', $state(1, 1), '1/1 is not "focus"');
+        $this->assertSame('solid', $state(2, 2));
+        $this->assertSame('solid', $state(4, 5));
+        $this->assertSame('mid', $state(1, 2));
+        $this->assertSame('mid', $state(3, 5));
+        $this->assertSame('focus', $state(0, 1));
+        $this->assertSame('focus', $state(1, 3));
+    }
+
+    /**
+     * The annotation rules come after the teacher's marking instructions and never past the 100-tip limit.
+     */
+    public function test_annotation_rules_tip(): void {
+        $tip = ['id' => 'tip:a', 'name' => 'A', 'tip' => 'x', 'example' => '', 'level' => 'school'];
+        $tips = marker::with_annotation_rules([$tip]);
+        $this->assertSame(['marking:1', 'tip:a'], array_column($tips, 'id'));
+        $full = array_fill(0, marker::MAXTIPS, $tip);
+        $this->assertCount(marker::MAXTIPS, marker::with_annotation_rules($full));
     }
 }

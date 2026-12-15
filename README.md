@@ -55,10 +55,14 @@ LMS Labs service. Conversation practice (the AI partner) is not part of this.
 - **Feedback**:
   - Score per criterion on the 0 / 3 / 9 / 15 bands: the school's strict score first, the realistic exam score in
     brackets.
-  - The answer with numbered marks: red for mistakes, green for expressions that score well. Each mark is linked to
-    its comment.
+  - The answer as written, with mistakes highlighted in yellow and green for expressions that score well. Each
+    mistake carries the number of its type: all mistakes of one type share one number (mistakes with no category are
+    grouped as "Other mistakes"). In Explain mode the correction follows each mistake in blue; nothing is crossed out.
+  - The feedback is listed by type of mistake, one numbered heading per type with its mistakes below it. The
+    category and what to do are shown first (bold on yellow); the rule and similar sentences are shown more quietly.
   - **Make me think**: a hint that names the school tip or rule, without the answer; "Show me an example" reveals the
     rule and similar sentences. **Explain**: what is wrong, why, the correct form, the rule and similar sentences.
+  - Each mark covers one mistake with one category; the rules sent with every marking make sure of this.
   - One box per task point, quoting what the learner wrote, with a verdict (covered, well extended, too short,
     missing, doesn't match) and phrases to use.
   - Communication: strengths for the level, and the learner's own sentence rewritten with the school's tips.
@@ -91,8 +95,9 @@ Writing works in every browser.
 - **Limits**: markings per learner per day and rewrites per task.
 - **Test with a sample answer**: marks a pasted text with the current tips (1 credit, not saved as an attempt).
 - **Class analytics**: most common mistakes, which learners keep missing each one, assign practice to them in one
-  step, a learners × tips grid, answers stuck being marked (with a **Clear** button), and credit usage with a
+  step, a learners × tips grid (select a cell to open the answers behind it), answers stuck being marked (with a **Clear** button), and credit usage with a
   low-balance warning.
+- **Answers**: every marked answer, filtered by class, with a search by the first letters of a learner's name.
 - **Stuck markings**: if an answer has no result after 3 minutes, the learner sees **Cancel and resubmit**; their
   text stays and they can submit it again. Teachers who manage tasks can clear stuck answers from Class analytics.
   Anything still waiting after 30 minutes is released automatically.

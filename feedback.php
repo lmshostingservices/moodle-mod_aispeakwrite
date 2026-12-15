@@ -31,6 +31,7 @@ use mod_aispeakwrite\output\views;
 
 $id = required_param('id', PARAM_INT);
 $subid = required_param('sub', PARAM_INT);
+$return = optional_param('return', '', PARAM_LOCALURL);
 $cm = get_coursemodule_from_id('aispeakwrite', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
 $instance = $DB->get_record('aispeakwrite', ['id' => $cm->instance], '*', MUST_EXIST);
@@ -73,6 +74,11 @@ if (!$own) {
 }
 $data = views::feedback($instance, $cm, $task, $sub, $own);
 $data['subid'] = $sub->id;
+if (!$own) {
+    // Teachers go back to the list or report they came from.
+    $data['backurl'] = $return !== '' ? (new moodle_url($return))->out(false)
+        : (new moodle_url('/mod/aispeakwrite/submissions.php', ['id' => $cm->id]))->out(false);
+}
 // Writing integrity is for teachers only: never shown to the learner, never sent to LMS Labs.
 if (!$own && has_capability('mod/aispeakwrite:viewreports', $context)) {
     $data['integrity'] = integrity::panel($instance, $cm, $sub);

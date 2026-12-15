@@ -20,8 +20,10 @@
     One line of the learner's answer: plain text and marks. Kept on one line so no stray spaces appear.
 
     A mark segment looks like {"mark": true, "id": "m0", "n": 1, "kind": "error", "error": true, "text": "den Einladung",
-    "showcorrection": true, "correction": "die Einladung"}. Its button points to the note "asw-note-m0" that the
-    feedback page shows beside the answer, so the example below (rendered on its own) has plain text only.
+    "showcorrection": true, "correction": "die Einladung"}. The learner's words stay as written, the correction
+    follows in blue, and the number links to the feedback card for that type of mistake. Its button points to the
+    note "asw-note-m0" that the feedback page shows under the answer, so the example below (rendered on its own)
+    has plain text only.
 
     Example context (json):
     {
@@ -30,4 +32,4 @@
         ]
     }
 }}
-{{#segments}}{{#plain}}{{text}}{{/plain}}{{#mark}}<button type="button" class="asw-mark asw-mark--{{kind}}" data-mark="{{id}}" aria-describedby="asw-note-{{id}}">{{#showcorrection}}<s>{{text}}</s>{{#correction}} <ins>{{correction}}</ins>{{/correction}}{{/showcorrection}}{{^showcorrection}}{{text}}{{/showcorrection}}{{#error}}<sup class="asw-ref">{{n}}</sup>{{/error}}</button>{{/mark}}{{/segments}}
+{{#segments}}{{#plain}}{{text}}{{/plain}}{{#mark}}<button type="button" class="asw-mark asw-mark--{{kind}}" data-mark="{{id}}" aria-describedby="asw-note-{{id}}"><span class="asw-mark__text">{{text}}</span>{{#showcorrection}}{{#correction}} <ins class="asw-fix">{{correction}}</ins>{{/correction}}{{/showcorrection}}{{#error}}<sup class="asw-ref">{{n}}</sup>{{/error}}</button>{{/mark}}{{/segments}}

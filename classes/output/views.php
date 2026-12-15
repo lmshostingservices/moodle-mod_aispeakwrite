@@ -637,6 +637,8 @@ final class views {
         $marks = [];
         $notes = [];
         $speaking = $sub->kind === 'speaking';
+        $groups = [];
+        $catn = self::category_numbers($fb['marks'] ?? [], $merged['tips'], $speaking);
         foreach ($fb['marks'] ?? [] as $i => $m) {
             if ($m['type'] === 'good' && !$showgood) {
                 continue;
@@ -644,15 +646,16 @@ final class views {
             $id = 'm' . $i;
             $label = $m['ruleid'] !== '' ? tips::label($m['ruleid'], $merged['tips']) : '';
             $istip = str_starts_with($m['ruleid'], 'tip:');
-            $marks[$i] = $m + ['id' => $id];
+            $key = $m['type'] === 'error' ? self::category_key($m, $label, $speaking) : $m['type'];
+            $n = $m['type'] === 'error' ? $catn[$key] : 0;
+            $marks[$i] = ['n' => $n, 'id' => $id] + $m;
             $note = [
                 'id' => $id,
-                'n' => $m['n'],
+                'n' => $n,
                 'error' => $m['type'] === 'error',
                 'good' => $m['type'] === 'good',
                 'self' => $m['type'] === 'selfcorrection',
                 'tag' => self::note_tag($m, $label, $istip, $speaking),
-                'tagclass' => $m['type'] === 'error' ? ($istip ? 'ink' : 'neutral') : 'good',
                 'severity' => $m['type'] === 'error' && !$speaking ? get_string('severity_' . $m['severity'], self::P) : '',
                 'quote' => (string)($m['text']),
             ];
@@ -663,8 +666,9 @@ final class views {
                 $note['rule'] = (string)($m['rule']);
                 $note['hasreveal'] = $m['rule'] !== '' || !empty($m['examples']);
             } else if ($m['type'] === 'error') {
-                $note['head'] = (string)($m['text']) . ' → ' . (string)($m['correction']);
-                $note['why'] = (string)($m['why']);
+                $note['showfix'] = true;
+                $note['fixtext'] = (string)($m['correction']);
+                $note['head'] = (string)($m['why']);
                 $note['rule'] = (string)($m['rule']);
                 $note['open'] = true;
             } else {
@@ -692,7 +696,24 @@ final class views {
                 }
             }
             $notes[] = $note;
+            if (!isset($groups[$key])) {
+                $groups[$key] = [
+                    'n' => $n,
+                    'numbered' => $n > 0,
+                    'good' => $m['type'] !== 'error',
+                    'label' => $note['tag'],
+                    'notes' => [],
+                ];
+            }
+            $groups[$key]['notes'][] = $note;
         }
+        // Mistake types in the order of their numbers, then strengths and self-corrections.
+        uasort($groups, fn($a, $b) => [$a['n'] === 0, $a['n']] <=> [$b['n'] === 0, $b['n']]);
+        foreach ($groups as &$g) {
+            $g['count'] = count($g['notes']);
+            $g['countlabel'] = $g['numbered'] ? get_string('mistakecount', self::P, $g['count']) : '';
+        }
+        unset($g);
 
         $data = [
             'cmid' => $cm->id,
@@ -711,6 +732,7 @@ final class views {
             'exam' => format_float((float)$sub->examscore, 0),
             'showtelc' => !empty($instance->showtelc),
             'notes' => $notes,
+            'groups' => array_values($groups),
             'hasnotes' => !empty($notes),
             'errorcount' => count(array_filter($notes, fn($n) => $n['error'])),
             'goodcount' => count(array_filter($notes, fn($n) => $n['good'])),
@@ -882,8 +904,7 @@ final class views {
                 $pieces = [[0, \core_text::strlen($marktext), (string)$m['correction']]];
             }
             $at = 0;
-            $last = count($pieces) - 1;
-            foreach ($pieces as $k => [$start, $end, $fix]) {
+            foreach ($pieces as [$start, $end, $fix]) {
                 if ($start > $at) {
                     $out[] = ['plain' => true, 'text' => \core_text::substr($marktext, $at, $start - $at)];
                 }
@@ -895,7 +916,8 @@ final class views {
                     'correction' => $think ? '' : $fix,
                     'showcorrection' => !$think && $m['type'] === 'error' && $m['correction'] !== '',
                     'kind' => $kind,
-                    'error' => $m['type'] === 'error' && $k === $last,
+                    // Every underlined part carries the number of its feedback card.
+                    'error' => $m['type'] === 'error',
                 ];
                 $at = $end;
             }
@@ -1050,6 +1072,56 @@ final class views {
     }
 
     /**
+     * The feedback card a mistake belongs to: its rule, or "other" when it has none.
+     *
+     * @param array $m a mark
+     * @param string $label the rule's readable name, '' when it has none
+     * @param bool $speaking
+     * @return string
+     */
+    protected static function category_key(array $m, string $label, bool $speaking): string {
+        if ($m['ruleid'] !== '' && $label !== '') {
+            return $m['ruleid'];
+        }
+        if ($speaking) {
+            return $m['severity'] === 'unclear' ? '_unclear' : '_form';
+        }
+        return '_other';
+    }
+
+    /**
+     * Numbers the mistake types: every mistake of one type shares the number of its feedback card.
+     *
+     * Types are numbered in the order they first appear in the answer; mistakes with no type come last.
+     *
+     * @param array[] $marks stored marks, in text order
+     * @param array[] $tips the activity's tips
+     * @param bool $speaking
+     * @return int[] category key => number
+     */
+    public static function category_numbers(array $marks, array $tips, bool $speaking): array {
+        $named = [];
+        $unnamed = [];
+        foreach ($marks as $m) {
+            if ($m['type'] !== 'error') {
+                continue;
+            }
+            $label = $m['ruleid'] !== '' ? tips::label($m['ruleid'], $tips) : '';
+            $key = self::category_key($m, $label, $speaking);
+            if (str_starts_with($key, '_')) {
+                $unnamed[$key] = true;
+            } else {
+                $named[$key] = true;
+            }
+        }
+        $out = [];
+        foreach (array_keys($named + $unnamed) as $i => $key) {
+            $out[$key] = $i + 1;
+        }
+        return $out;
+    }
+
+    /**
      * The tag shown on a feedback note: what kind of mark it is, or the tip or rule it is about.
      *
      * @param array $m the mark
@@ -1069,7 +1141,7 @@ final class views {
             return $istip ? get_string('schooltip', self::P, $label) : $label;
         }
         if (!$speaking) {
-            return get_string('legend_fix', self::P);
+            return get_string('cat_other', self::P);
         }
         return get_string($m['severity'] === 'unclear' ? 'legend_unclear' : 'legend_form', self::P);
     }

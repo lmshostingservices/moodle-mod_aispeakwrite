@@ -3,6 +3,28 @@
 All notable changes to this plugin are documented here, newest first. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.2.0 - 2026-12-15
+
+Advent Training Group's feedback (run 3).
+
+- **One mistake per mark, in the right category.** Every marking now carries fixed annotation rules: one mistake per
+  mark, exactly one category per mistake, and the hint, rule and examples about that category only. They travel as a
+  marking tip, so the LMS Labs service and Bring your own AI follow them in the same way.
+- **Numbers follow the type of mistake.** Every mistake of one type shares the number of its feedback card (all
+  "Gender and number agreement" mistakes are 2, wherever they are). Mistakes with no category are grouped under
+  "Other mistakes", so every underline has a number. Older feedback is renumbered the same way when it is opened.
+- **Every underlined word has its number**, including each part of a mark that was split into several words.
+- **Corrections in blue, nothing crossed out.** In Explain mode the learner's text stays as written, the mistake is
+  highlighted in yellow and the correction follows in blue.
+- **Feedback as rows, grouped by type.** Each type of mistake is a numbered heading with its mistakes listed below it,
+  one per row. The category and the instruction to act on are in bold on yellow (the same colour as the mark in the
+  text); the rule and the extra examples are shown more quietly underneath.
+- **Teachers: new Answers page.** Every marked answer, filtered by class, with a search by the first letters of a
+  learner's name. Each answer opens with a Back button to the list.
+- **Learners × school tips:** select a cell to open that learner's answers for the tip. Colours now follow the share
+  of right results (1/1 and 2/2 are no longer amber), and "no results yet" has its own outlined style and legend entry.
+- New strings in all 18 interface languages. No database or settings changes.
+
 ## 1.1.1 - 2026-12-07
 
 - Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, templates, JavaScript

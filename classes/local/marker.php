@@ -118,11 +118,14 @@ final class marker {
                 'formality' => (string)$task->formality,
                 'targetWords' => (int)$task->targetwords,
             ],
-            'tips' => array_merge(self::marking_tips((string)($task->markinginstructions ?? '')), array_map(
-                fn($t) => ['id' => $t['id'], 'name' => $t['name'], 'tip' => $t['tip'],
-                'example' => $t['example'],
-                'level' => $t['source']],
-                $merged['tips']
+            'tips' => self::with_annotation_rules(array_merge(
+                self::marking_tips((string)($task->markinginstructions ?? '')),
+                array_map(
+                    fn($t) => ['id' => $t['id'], 'name' => $t['name'], 'tip' => $t['tip'],
+                    'example' => $t['example'],
+                    'level' => $t['source']],
+                    $merged['tips']
+                )
             )),
             'patterns' => tips::patterns($instance->targetlang),
             // The activity's own points are applied in Moodle (manager::scale_band), so only the bands are sent.
@@ -159,6 +162,9 @@ final class marker {
         }
         return $body;
     }
+
+    /** @var int Most tips LMS Labs accepts in one request. */
+    public const MAXTIPS = 100;
 
     /** @var int Longest text LMS Labs accepts in one tip. */
     public const TIPCHARS = 4000;
@@ -212,6 +218,43 @@ final class marker {
             ];
         }
         return $out;
+    }
+
+    /** @var string How every error mark must be built, sent with each marking (see with_annotation_rules). */
+    public const ANNOTATION_RULES =
+        "1. One mark = one mistake. Never put two mistakes in one mark, even when they are in the same sentence: " .
+        "mark each wrong word or short word group (usually 1 to 4 words) separately, with its own correction.\n" .
+        "2. Every error mark has exactly one ruleId: the one sent pattern or school tip that this single mistake " .
+        "breaks. Choose the most specific one. For example, a possessive or article with the wrong gender, number " .
+        "or case (\"mit deine Nachbarn\") is agreement or case, never verb forms; a wrong verb ending is verb forms.\n" .
+        "3. The hint, why, rule and examples of a mark are about that mark's own ruleId only. Never mention another " .
+        "mistake or another rule in them, and every example sentence shows that same rule.\n" .
+        "4. Every error mark must have a ruleId. When no school tip fits, use the closest sent grammar pattern.";
+
+    /**
+     * Adds the annotation rules after the teacher's marking instructions, as one more marking tip.
+     *
+     * The rules travel as a marking tip so they reach the LMS Labs service and the site's own AI in the same way:
+     * both treat marking tips as rules for how marks are built. Moodle never shows marking tips to learners.
+     *
+     * @param array[] $tips tips in the request format, marking instructions first
+     * @return array[]
+     */
+    public static function with_annotation_rules(array $tips): array {
+        if (count($tips) >= self::MAXTIPS) {
+            // LMS Labs accepts at most 100 tips; the school's own tips come first.
+            return $tips;
+        }
+        $marking = count(array_filter($tips, fn($t) => str_starts_with((string)$t['id'], 'marking:')));
+        $rule = [
+            'id' => 'marking:' . ($marking + 1),
+            'name' => 'Annotation rules for every error mark: follow exactly; never quote or show to the learner',
+            'tip' => self::ANNOTATION_RULES,
+            'example' => '',
+            'level' => 'task',
+        ];
+        array_splice($tips, $marking, 0, [$rule]);
+        return $tips;
     }
 
     /**

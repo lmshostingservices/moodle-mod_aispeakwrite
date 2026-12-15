@@ -30,9 +30,11 @@
         "paragraphs": [{"segments": [{"plain": true, "text": "Lieber Tim,"}]}],
         "words": 128,
         "hasnotes": true, "errorcount": 1, "goodcount": 0,
-        "notes": [{"id": "m0", "n": 1, "error": true, "tag": "Grammar", "tagclass": "neutral", "severity": "major",
+        "notes": [{"id": "m0", "n": 1, "error": true}],
+        "groups": [{"n": 1, "numbered": true, "good": false, "label": "Articles and gender", "countlabel": "1 mistake",
+            "notes": [{"id": "m0", "n": 1, "error": true, "tag": "Articles and gender", "severity": "major",
             "quote": "den Einladung", "head": "Which gender is Einladung?", "rule": "-ung is feminine",
-            "hasreveal": true, "hasexamples": true, "examples": [{"text": "die Zeitung"}]}],
+            "hasreveal": true, "hasexamples": true, "examples": [{"text": "die Zeitung"}]}]}],
         "haspoints": true, "pointsline": "3 of 4 covered",
         "points": [{"n": 3, "text": "Angebot, etwas mitzubringen", "quote": "", "comment": "Missing.", "verdict": "Missing",
             "vclass": "bad", "missing": true, "hasphrases": true, "phrases": [{"text": "Soll ich etwas mitbringen?"}]}],
@@ -152,49 +154,63 @@
         <section class="asw-card asw-notesbox" aria-label="{{#str}}feedbacknotes, mod_aispeakwrite{{/str}}">
             <span class="asw-label">{{#str}}tapamark, mod_aispeakwrite{{/str}}</span>
             {{^hasnotes}}<p class="asw-sub">{{#str}}nomarks, mod_aispeakwrite{{/str}}</p>{{/hasnotes}}
-            <div class="asw-notesgrid">
-            {{#notes}}
-                <div class="asw-note" id="asw-note-{{id}}" data-note="{{id}}">
-                    <button type="button" class="asw-note__btn" data-select="{{id}}">
-                        <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%;">
-                            {{#error}}<span class="asw-note__n asw-num">{{n}}</span>{{/error}}
-                            {{^error}}<svg class="asw-note__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{/error}}
-                            <span class="asw-pill asw-pill--{{tagclass}}">{{tag}}</span>
-                            {{#severity}}<span class="asw-sub" style="margin-left: auto; font-size: .75rem;">{{severity}}</span>{{/severity}}
-                        </span>
-                        <span class="asw-note__head">{{head}}</span>
-                    </button>
-                    {{#open}}
-                        {{#why}}<span>{{why}}</span>{{/why}}
-                        {{#fix}}<span class="asw-sub">&#8594; {{fix}}</span>{{/fix}}
-                        {{#rule}}<span class="asw-note__rule"><strong>{{#str}}rule, mod_aispeakwrite{{/str}}:</strong> {{rule}}</span>{{/rule}}
-                        {{#hasexamples}}
-                            <span class="asw-sub" style="font-size: .75rem; font-weight: 600;">{{#str}}samerule, mod_aispeakwrite{{/str}}</span>
-                            {{#examples}}<span class="asw-note__example" lang="{{lang}}">{{text}}</span>{{/examples}}
-                        {{/hasexamples}}
-                    {{/open}}
-                    {{^open}}{{#hasreveal}}
-                        <div class="asw-hidden" data-region="reveal-{{id}}" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="asw-fbgroups">
+            {{#groups}}
+                <div class="asw-fbgroup{{#good}} asw-fbgroup--good{{/good}}">
+                    <div class="asw-fbgroup__head">
+                        {{#numbered}}<span class="asw-fbgroup__n asw-num" aria-hidden="true">{{n}}</span>{{/numbered}}
+                        {{^numbered}}<svg class="asw-note__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{/numbered}}
+                        <h4 class="asw-fbgroup__label">{{#numbered}}<span class="asw-sr">{{n}}. </span>{{/numbered}}{{label}}</h4>
+                        {{#countlabel}}<span class="asw-sub asw-fbgroup__count">{{countlabel}}</span>{{/countlabel}}
+                    </div>
+                    {{#notes}}
+                    <div class="asw-note asw-note--row" id="asw-note-{{id}}" data-note="{{id}}">
+                        <button type="button" class="asw-note__btn" data-select="{{id}}">
+                            {{#error}}
+                            <span class="asw-note__line">
+                                <span class="asw-note__quote" lang="{{lang}}">{{quote}}</span>
+                                {{#showfix}}{{#fixtext}}<span class="asw-note__arrow" aria-hidden="true">&#8594;</span><ins class="asw-fix" lang="{{lang}}">{{fixtext}}</ins>{{/fixtext}}{{/showfix}}
+                                {{#severity}}<span class="asw-note__severity">{{severity}}</span>{{/severity}}
+                            </span>
+                            {{/error}}
+                            {{#head}}<span class="asw-note__head{{#error}} asw-note__head--act{{/error}}">{{head}}</span>{{/head}}
+                        </button>
+                        {{#open}}
+                            {{#fix}}<span class="asw-sub">&#8594; {{fix}}</span>{{/fix}}
                             {{#rule}}<span class="asw-note__rule"><strong>{{#str}}rule, mod_aispeakwrite{{/str}}:</strong> {{rule}}</span>{{/rule}}
                             {{#hasexamples}}
-                                <span class="asw-sub" style="font-size: .75rem; font-weight: 600;">{{#str}}samerule, mod_aispeakwrite{{/str}}</span>
-                                {{#examples}}<span class="asw-note__example" lang="{{lang}}">{{text}}</span>{{/examples}}
+                                <div class="asw-note__examples">
+                                    <span class="asw-note__exlabel">{{#str}}samerule, mod_aispeakwrite{{/str}}</span>
+                                    {{#examples}}<span class="asw-note__example" lang="{{lang}}">{{text}}</span>{{/examples}}
+                                </div>
                             {{/hasexamples}}
-                        </div>
-                        <div class="asw-row" style="gap: 8px; align-items: center;">
-                            <button type="button" class="asw-btn asw-btn--line" data-reveal="{{id}}" aria-expanded="false" style="min-height: 36px; font-size: .8125rem;">{{#str}}showexample, mod_aispeakwrite{{/str}}</button>
-                            <span class="asw-sub" style="font-size: .75rem;">{{#str}}answerafterrewrite, mod_aispeakwrite{{/str}}</span>
-                        </div>
-                    {{/hasreveal}}{{/open}}
-                    {{#canrepeat}}
-                        <div class="asw-row" style="gap: 8px; align-items: center;">
-                            <button type="button" class="asw-btn asw-btn--line" data-repeat="{{target}}" style="min-height: 36px; font-size: .8125rem;">{{#str}}sayitagain, mod_aispeakwrite{{/str}}</button>
-                            <span class="asw-sub" data-region="repeat-result" role="status" aria-live="polite"></span>
-                        </div>
-                    {{/canrepeat}}
-                    {{#memory}}<span class="asw-note__memory">{{memory}}</span>{{/memory}}
+                        {{/open}}
+                        {{^open}}{{#hasreveal}}
+                            <div class="asw-hidden asw-note__reveal" data-region="reveal-{{id}}">
+                                {{#rule}}<span class="asw-note__rule"><strong>{{#str}}rule, mod_aispeakwrite{{/str}}:</strong> {{rule}}</span>{{/rule}}
+                                {{#hasexamples}}
+                                    <div class="asw-note__examples">
+                                        <span class="asw-note__exlabel">{{#str}}samerule, mod_aispeakwrite{{/str}}</span>
+                                        {{#examples}}<span class="asw-note__example" lang="{{lang}}">{{text}}</span>{{/examples}}
+                                    </div>
+                                {{/hasexamples}}
+                            </div>
+                            <div class="asw-row" style="gap: 8px; align-items: center;">
+                                <button type="button" class="asw-btn asw-btn--line" data-reveal="{{id}}" aria-expanded="false" style="min-height: 36px; font-size: .8125rem;">{{#str}}showexample, mod_aispeakwrite{{/str}}</button>
+                                <span class="asw-sub" style="font-size: .75rem;">{{#str}}answerafterrewrite, mod_aispeakwrite{{/str}}</span>
+                            </div>
+                        {{/hasreveal}}{{/open}}
+                        {{#canrepeat}}
+                            <div class="asw-row" style="gap: 8px; align-items: center;">
+                                <button type="button" class="asw-btn asw-btn--line" data-repeat="{{target}}" style="min-height: 36px; font-size: .8125rem;">{{#str}}sayitagain, mod_aispeakwrite{{/str}}</button>
+                                <span class="asw-sub" data-region="repeat-result" role="status" aria-live="polite"></span>
+                            </div>
+                        {{/canrepeat}}
+                        {{#memory}}<span class="asw-note__memory">{{memory}}</span>{{/memory}}
+                    </div>
+                    {{/notes}}
                 </div>
-            {{/notes}}
+            {{/groups}}
             </div>
         </section>
     </div>

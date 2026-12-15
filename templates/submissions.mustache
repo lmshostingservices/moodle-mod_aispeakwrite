@@ -1,0 +1,94 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_aispeakwrite/submissions
+
+    Teacher: marked answers by class, with a search by learner name. Each row opens the answer and its feedback.
+
+    Example context (json):
+    {
+        "cmid": 3, "onsubmissions": true, "formurl": "#", "clearurl": "#", "backurl": "#",
+        "hasgroups": true, "groups": [{"id": 0, "name": "All participants", "selected": true},
+            {"id": 12, "name": "Nurses Germany Austria 12", "selected": false}],
+        "search": "", "user": "", "rule": "", "hasfocus": false, "focus": "",
+        "totalline": "2 answers", "hasrows": true,
+        "rows": [{"name": "Mary Ann Cuello Paloma", "task": "ZUSAGE: Reise zum Bodensee", "kind": "Writing",
+            "draft": "Draft 1", "mode": "Make me think", "score": "27 / 45", "date": "23/11/26, 19:10", "url": "#"}]
+    }
+}}
+<div class="asw">
+    {{> mod_aispeakwrite/teachernav }}
+    <div class="asw-row asw-row--between" style="align-items: flex-end;">
+        <div>
+            <h2 class="asw-h1">{{#str}}submissions, mod_aispeakwrite{{/str}}</h2>
+            <p class="asw-sub">{{#str}}submissions_sub, mod_aispeakwrite{{/str}}</p>
+        </div>
+    </div>
+    {{#hasfocus}}
+    <div class="asw-banner asw-banner--info">
+        <span>{{#str}}submissions_for, mod_aispeakwrite, {{focus}}{{/str}}</span>
+        <a class="asw-btn asw-btn--line" href="{{backurl}}">{{#str}}backtoanalytics, mod_aispeakwrite{{/str}}</a>
+    </div>
+    {{/hasfocus}}
+    <section class="asw-card">
+        <form method="get" action="{{formurl}}" class="asw-filterbar" role="search">
+            <input type="hidden" name="id" value="{{cmid}}">
+            {{#user}}<input type="hidden" name="user" value="{{user}}">{{/user}}
+            {{#rule}}<input type="hidden" name="rule" value="{{rule}}">{{/rule}}
+            {{#hasgroups}}
+            <div class="asw-filterbar__field">
+                <label for="asw-sub-group" class="asw-sub">{{#str}}class, mod_aispeakwrite{{/str}}</label>
+                <select id="asw-sub-group" name="group" class="custom-select form-select">
+                    {{#groups}}<option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/groups}}
+                </select>
+            </div>
+            {{/hasgroups}}
+            <div class="asw-filterbar__field asw-filterbar__field--grow">
+                <label for="asw-sub-q" class="asw-sub">{{#str}}searchlearner, mod_aispeakwrite{{/str}}</label>
+                <input id="asw-sub-q" type="search" name="q" value="{{search}}" class="form-control" placeholder="{{#str}}searchlearner_example, mod_aispeakwrite{{/str}}" autocomplete="off">
+            </div>
+            <button type="submit" class="asw-btn asw-btn--ink">{{#str}}search{{/str}}</button>
+            <a class="asw-btn asw-btn--line" href="{{clearurl}}">{{#str}}clear, mod_aispeakwrite{{/str}}</a>
+        </form>
+        <span class="asw-sub">{{totalline}}</span>
+        {{#hasrows}}
+        <div class="asw-scroll">
+            <table class="asw-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}learner, mod_aispeakwrite{{/str}}</th>
+                    <th scope="col">{{#str}}integrity_task, mod_aispeakwrite{{/str}}</th>
+                    <th scope="col">{{#str}}mode, mod_aispeakwrite{{/str}}</th>
+                    <th scope="col">{{#str}}score, mod_aispeakwrite{{/str}}</th>
+                    <th scope="col">{{#str}}marked, mod_aispeakwrite{{/str}}</th>
+                    <th scope="col"><span class="asw-sr">{{#str}}open, mod_aispeakwrite{{/str}}</span></th>
+                </tr></thead>
+                <tbody>
+                    {{#rows}}<tr>
+                        <th scope="row">{{name}}</th>
+                        <td>{{task}}<br><span class="asw-sub">{{kind}} · {{draft}}</span></td>
+                        <td>{{mode}}</td>
+                        <td class="asw-num">{{score}}</td>
+                        <td>{{date}}</td>
+                        <td><a class="asw-btn asw-btn--line" href="{{url}}">{{#str}}open, mod_aispeakwrite{{/str}}</a></td>
+                    </tr>{{/rows}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasrows}}
+        {{^hasrows}}<p class="asw-sub">{{#str}}submissions_none, mod_aispeakwrite{{/str}}</p>{{/hasrows}}
+    </section>
+</div>

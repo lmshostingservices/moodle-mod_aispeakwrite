@@ -104,9 +104,15 @@
             <table class="asw-heat">
                 <thead><tr><th scope="col" style="text-align: left;">{{#str}}learner, mod_aispeakwrite{{/str}}</th>{{#tipcols}}<th scope="col">{{label}}</th>{{/tipcols}}</tr></thead>
                 <tbody>
-                    {{#grid}}<tr><th scope="row">{{name}}</th>{{#cells}}<td class="asw-cell--{{state}}">{{value}}</td>{{/cells}}</tr>{{/grid}}
+                    {{#grid}}<tr><th scope="row">{{name}}</th>{{#cells}}<td class="asw-cell--{{state}}">{{#url}}<a href="{{url}}" title="{{title}}" aria-label="{{title}}: {{value}}">{{value}}</a>{{/url}}{{^url}}<span aria-label="{{#str}}heatnone, mod_aispeakwrite{{/str}}">{{value}}</span>{{/url}}</td>{{/cells}}</tr>{{/grid}}
                 </tbody>
             </table>
+        </div>
+        <div class="asw-heatlegend">
+            <span class="asw-heatkey"><span class="asw-heatkey__sw asw-cell--solid" aria-hidden="true"></span>{{#str}}heatsolid, mod_aispeakwrite{{/str}}</span>
+            <span class="asw-heatkey"><span class="asw-heatkey__sw asw-cell--mid" aria-hidden="true"></span>{{#str}}heatmid, mod_aispeakwrite{{/str}}</span>
+            <span class="asw-heatkey"><span class="asw-heatkey__sw asw-cell--focus" aria-hidden="true"></span>{{#str}}heatfocus, mod_aispeakwrite{{/str}}</span>
+            <span class="asw-heatkey"><span class="asw-heatkey__sw asw-cell--none" aria-hidden="true"></span>{{#str}}heatnone, mod_aispeakwrite{{/str}}</span>
         </div>
         <span class="asw-sub">{{#str}}heatlegend, mod_aispeakwrite{{/str}}</span>
     </section>

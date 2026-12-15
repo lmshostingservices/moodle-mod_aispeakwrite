@@ -21,6 +21,7 @@ use mod_aispeakwrite\local\manager;
 use mod_aispeakwrite\local\memory;
 use mod_aispeakwrite\local\operation;
 use mod_aispeakwrite\local\remote;
+use mod_aispeakwrite\local\tips;
 
 /**
  * Template data for the teacher screens.
@@ -365,8 +366,14 @@ final class teacher {
             foreach ($tipkeys as $key => $label) {
                 $recent = $mem[$uid][$key] ?? '';
                 $ok = substr_count($recent, '1');
-                $cells[] = ['value' => $recent === '' ? '–' : $ok . '/' . strlen($recent),
-                    'state' => $recent === '' ? 'none' : ($ok >= 4 ? 'solid' : ($ok === 3 ? 'mid' : 'focus'))];
+                $state = self::cell_state($ok, strlen($recent));
+                $cells[] = [
+                    'value' => $recent === '' ? '–' : $ok . '/' . strlen($recent),
+                    'state' => $state,
+                    'url' => $state === 'none' ? ''
+                        : self::url('submissions.php', ['id' => $cm->id, 'user' => $uid, 'rule' => $key]),
+                    'title' => get_string('cellopen', self::P, ['name' => fullname($user), 'tip' => $label]),
+                ];
             }
             $grid[] = ['name' => fullname($user), 'cells' => $cells];
         }
@@ -429,6 +436,173 @@ final class teacher {
         $data['grid'] = $grid;
         $data['hasgrid'] = $grid && $tipkeys;
         return array_merge(self::usage($instance), $data);
+    }
+
+    /** @var int Answers per page in the submissions list. */
+    public const PERPAGE = 50;
+
+    /**
+     * Every marked answer, filtered by class and learner name; or one learner's answers behind a grid cell.
+     *
+     * @param \stdClass $instance
+     * @param \cm_info|\stdClass $cm
+     * @param \context_module $context
+     * @param int $groupid -1 or 0 for all classes the teacher can see
+     * @param string $search the start of a learner's first or last name
+     * @param int $userid one learner, or 0
+     * @param string $rule a school tip or pattern key, or ''
+     * @param int $page
+     * @param \moodle_url $here this list, so an opened answer can come back to it
+     * @return array
+     */
+    public static function submissions(
+        \stdClass $instance,
+        $cm,
+        \context_module $context,
+        int $groupid,
+        string $search,
+        int $userid,
+        string $rule,
+        int $page,
+        \moodle_url $here
+    ): array {
+        global $DB, $USER;
+        $courseid = (int)$cm->course;
+        $allgroups = groups_get_activity_groupmode($cm) != SEPARATEGROUPS
+            || has_capability('moodle/site:accessallgroups', $context);
+        $groups = $allgroups ? groups_get_all_groups($courseid) : groups_get_all_groups($courseid, $USER->id);
+        if (!$allgroups && !isset($groups[$groupid])) {
+            $groupid = $groups ? (int)array_key_first($groups) : -2;
+        }
+        if ($groupid > 0 && !isset($groups[$groupid])) {
+            $groupid = 0;
+        }
+        $namefields = array_map(fn($f) => 'u.' . $f, \core_user\fields::get_name_fields());
+        $users = $groupid === -2 ? [] : get_enrolled_users(
+            $context,
+            'mod/aispeakwrite:practise',
+            max(0, $groupid),
+            'u.id, ' . implode(', ', $namefields),
+            'u.lastname, u.firstname'
+        );
+        if ($userid) {
+            $users = isset($users[$userid]) ? [$userid => $users[$userid]] : [];
+        }
+        if ($search !== '') {
+            // Matches the start of any part of the name, so "mar" finds Mary Ann and Kimberly Martin.
+            $pattern = '/(^|[\s\-])' . preg_quote(\core_text::strtolower($search), '/') . '/u';
+            $users = array_filter($users, fn($u) => preg_match($pattern, \core_text::strtolower(fullname($u))));
+        }
+
+        $rows = [];
+        $total = 0;
+        if ($users) {
+            [$in, $params] = $DB->get_in_or_equal(array_keys($users), SQL_PARAMS_NAMED);
+            $params['aid'] = (int)$instance->id;
+            $where = "aispeakwriteid = :aid AND userid $in AND status = 'marked'";
+            $subs = $DB->get_records_select(
+                'aispeakwrite_sub',
+                $where,
+                $params,
+                'timemarked DESC, id DESC',
+                'id, taskid, userid, kind, attempt, fbmode, score, maxscore, timemarked, feedback'
+            );
+            if ($rule !== '') {
+                $subs = array_filter($subs, fn($s) => self::cites($s, $rule));
+            }
+            $total = count($subs);
+            $titles = $DB->get_records_menu('aispeakwrite_task', ['aispeakwriteid' => $instance->id], '', 'id, title');
+            foreach (array_slice($subs, $page * self::PERPAGE, self::PERPAGE) as $s) {
+                $rows[] = [
+                    'name' => fullname($users[(int)$s->userid]),
+                    'task' => format_string((string)($titles[$s->taskid] ?? '')),
+                    'kind' => get_string('kind_' . $s->kind, self::P),
+                    'draft' => get_string('draftn', self::P, (int)$s->attempt),
+                    'mode' => get_string('fbmode_' . $s->fbmode, self::P),
+                    'score' => format_float((float)$s->score, 0) . ' / ' . format_float((float)$s->maxscore, 0),
+                    'date' => userdate((int)$s->timemarked, get_string('strftimedatetimeshort', 'langconfig')),
+                    'url' => self::url(
+                        'feedback.php',
+                        ['id' => $cm->id, 'sub' => $s->id, 'return' => $here->out_as_local_url(false)]
+                    ),
+                ];
+            }
+        }
+
+        $groupoptions = [];
+        if ($allgroups) {
+            $groupoptions[] = ['id' => 0, 'name' => get_string('allparticipants'), 'selected' => $groupid <= 0];
+        }
+        foreach ($groups as $g) {
+            $groupoptions[] = ['id' => (int)$g->id, 'name' => format_string($g->name), 'selected' => (int)$g->id === $groupid];
+        }
+        $focus = '';
+        if ($userid || $rule !== '') {
+            $who = $userid ? fullname(\core_user::get_user($userid)) : '';
+            $what = $rule !== '' ? tips::label($rule, tips::merged($instance, null)['tips']) : '';
+            $focus = trim($who . ($who !== '' && $what !== '' ? ' · ' : '') . $what);
+        }
+        return [
+            'cmid' => $cm->id,
+            'onsubmissions' => true,
+            'rows' => $rows,
+            'hasrows' => !empty($rows),
+            'total' => $total,
+            'totalline' => get_string('submissionscount', self::P, $total),
+            'groups' => $groupoptions,
+            'hasgroups' => count($groupoptions) > 1 || !$allgroups,
+            'search' => $search,
+            'focus' => $focus,
+            'hasfocus' => $focus !== '',
+            'backurl' => self::url('analytics.php', ['id' => $cm->id]),
+            'clearurl' => self::url('submissions.php', ['id' => $cm->id]),
+            'formurl' => self::url('submissions.php', []),
+            'user' => $userid ?: '',
+            'rule' => $rule,
+        ];
+    }
+
+    /**
+     * Whether a marked answer's feedback cites a school tip or pattern.
+     *
+     * @param \stdClass $sub
+     * @param string $rule
+     * @return bool
+     */
+    protected static function cites(\stdClass $sub, string $rule): bool {
+        $fb = json_decode((string)$sub->feedback, true) ?: [];
+        foreach ($fb['marks'] ?? [] as $m) {
+            if (($m['ruleid'] ?? '') === $rule) {
+                return true;
+            }
+        }
+        foreach ($fb['rulehits'] ?? [] as $h) {
+            if (($h['ruleid'] ?? $h['ruleId'] ?? '') === $rule) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * How a learners × tips cell is coloured: by the share of recent results that followed the tip.
+     *
+     * Dark (solid): at least 80% right over two or more results. Grey (getting there): 50% or more, or a single right
+     * result. Amber (focus): under half right. "none": no results yet.
+     *
+     * @param int $ok results that followed the tip
+     * @param int $total recent results
+     * @return string none, solid, mid or focus
+     */
+    public static function cell_state(int $ok, int $total): string {
+        if ($total <= 0) {
+            return 'none';
+        }
+        $share = $ok / $total;
+        if ($share >= 0.8) {
+            return $total >= 2 ? 'solid' : 'mid';
+        }
+        return $share >= 0.5 ? 'mid' : 'focus';
     }
 
     /**

@@ -144,7 +144,8 @@ final class charging_test extends \advanced_testcase {
         $this->assertSame(remote::HOST . remote::MARK, $this->calls[0]['url']);
         $this->assertContains('X-API-Key: key-secret', $this->calls[0]['headers']);
         $body = json_decode($this->calls[0]['body'], true);
-        $this->assertSame('tip:satzanfang', $body['tips'][0]['id']);
+        $this->assertSame('marking:1', $body['tips'][0]['id']);
+        $this->assertSame('tip:satzanfang', $body['tips'][1]['id']);
         $this->assertSame(self::TEXT, $body['answer']['text']);
         $this->assertStringNotContainsString('justus@example.com', $this->calls[0]['body']);
         $this->assertStringNotContainsString('key-secret', $this->calls[0]['body']);
